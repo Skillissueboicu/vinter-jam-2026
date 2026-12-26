@@ -1,28 +1,39 @@
+using System.Runtime.CompilerServices;
 using UnityEngine;
+using UnityEngine.Animations;
 
 public class mouse_movement : MonoBehaviour
 {
-    public float mouseSensitivity = 100f;
-    float xRotation = 0f;
-    float yRotation = 0f;
-    [SerializeField] float topClamp = 90f;
-    [SerializeField] float bottomClamp = -90f;
-
-
-    void Start()
+  private float yaw = 0f, pitch = 0f;
+  private Rigidbody rb;
+  [SerializeField] float Speed = 4f;
+  [SerializeField] float Sensitivity = 40;
+    private void Start()
     {
-        Cursor.lockState = CursorLockMode.Locked; 
+        rb = GetComponent<Rigidbody>();
+        Cursor.lockState= CursorLockMode.Locked;
     }
-
-
-    void Update()
+    private void Update()
     {
-        float mouseX = Input.GetAxis("Mouse X") * mouseSensitivity;
-        float mouseY = Input.GetAxis("Mouse Y") * mouseSensitivity;
-        xRotation -= mouseY;
-        xRotation = Mathf.Clamp (xRotation, bottomClamp, topClamp);
-        yRotation += mouseX;
-        transform.localRotation = Quaternion.Euler(xRotation, yRotation, 0f);
-
+        Look();
+    }
+    private void Look()
+    {
+        pitch -= Input.GetAxisRaw("Mouse Y") * Sensitivity;
+        pitch = Mathf.Clamp(pitch, -90f, 90f);
+        yaw += Input.GetAxisRaw("Mouse X") * Sensitivity;
+        Camera.main.transform.localRotation = Quaternion.Euler(pitch, yaw, 0f);
+    }
+    
+   private void FixedUpdate()
+   {
+        Move();
+   }
+    private void Move()
+    {
+        Vector2 axis = new Vector2(Input.GetAxis("Horizontal"), Input.GetAxis("Vertical"))*Speed;
+        Vector3 forward = new Vector3(-Camera.main.transform.right.z, 0, Camera.main.transform.right.x);
+        Vector3 wishdirection = (forward * axis.y + Camera.main.transform.right * axis.x + Vector3.up * rb.linearVelocity.y);
+        rb.linearVelocity = wishdirection;
     }
 }
