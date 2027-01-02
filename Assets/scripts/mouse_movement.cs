@@ -1,4 +1,6 @@
 using System.Runtime.CompilerServices;
+using Unity.Hierarchy;
+using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 using UnityEngine.Animations;
 
@@ -8,14 +10,37 @@ public class mouse_movement : MonoBehaviour
   private Rigidbody rb;
   [SerializeField] float Speed = 4f;
   [SerializeField] float Sensitivity = 40;
+  [SerializeField] float Sprint = 2f;
+ [SerializeField]private float currentSpeed;
+ 
+    [SerializeField] pickupscript Pickup;
+    private bool CanSprint;
+
     private void Start()
     {
         rb = GetComponent<Rigidbody>();
         Cursor.lockState= CursorLockMode.Locked;
+        currentSpeed = Speed;
     }
     private void Update()
     {
         Look();
+        if (Input.GetKeyDown(KeyCode.LeftShift) && (CanSprint==true))
+        {
+            currentSpeed *= Sprint;
+        }
+        else if (Input.GetKeyUp(KeyCode.LeftShift) && (CanSprint == true))
+        {
+            currentSpeed = Speed;
+        }
+        if (Pickup.isHolding == true)
+        {
+            CanSprint = false;
+        }
+        else 
+        {
+            CanSprint = true;
+        }
     }
     private void Look()
     {
@@ -31,7 +56,7 @@ public class mouse_movement : MonoBehaviour
    }
     private void Move()
     {
-        Vector2 axis = new Vector2(Input.GetAxis("Horizontal"), Input.GetAxis("Vertical"))*Speed;
+        Vector2 axis = new Vector2(Input.GetAxis("Horizontal"), Input.GetAxis("Vertical"))*currentSpeed;
         Vector3 forward = new Vector3(-Camera.main.transform.right.z, 0, Camera.main.transform.right.x);
         Vector3 wishdirection = (forward * axis.y + Camera.main.transform.right * axis.x + Vector3.up * rb.linearVelocity.y);
         rb.linearVelocity = wishdirection;
